@@ -80,7 +80,7 @@ const SIDEBAR_MODES: {
     label: "Stockfish AI",
     sublabel: "5 Levels + eve",
     icon: Bot,
-    iconColor: "text-emerald-500",
+    iconColor: "text-amber-500",
   },
   {
     id: "pvp",
@@ -162,7 +162,7 @@ export function InteractiveBoardPreview() {
             <div className="flex items-center gap-1.5" aria-hidden="true">
               <span className="size-3 rounded-full bg-rose-500/80" />
               <span className="size-3 rounded-full bg-amber-400/80" />
-              <span className="size-3 rounded-full bg-emerald-500/80" />
+              <span className="size-3 rounded-full bg-amber-500/80" />
             </div>
             <div className="flex items-center gap-2 border-l border-border pl-3">
               <Image
@@ -185,7 +185,7 @@ export function InteractiveBoardPreview() {
               className={cn(
                 "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors duration-150",
                 is3D
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500"
+                  ? "border-amber-500/45 bg-amber-500/12 text-amber-500"
                   : "border-border bg-background/60 text-muted-foreground hover:text-foreground"
               )}
             >
@@ -219,7 +219,7 @@ export function InteractiveBoardPreview() {
                     className={cn(
                       "flex cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors duration-150",
                       active
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-foreground"
+                        ? "border-amber-500/45 bg-amber-500/10 text-foreground"
                         : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     )}
                   >
@@ -253,7 +253,7 @@ export function InteractiveBoardPreview() {
               </div>
               <div className="flex items-center justify-between text-muted-foreground">
                 <span>Sync</span>
-                <span className="font-mono font-medium text-emerald-500">
+                <span className="font-mono font-medium text-amber-500">
                   Realtime
                 </span>
               </div>
@@ -268,7 +268,7 @@ export function InteractiveBoardPreview() {
               className="pointer-events-none absolute bottom-3 left-3 z-20 hidden items-center gap-2 rounded-md border border-border bg-card/90 px-2 py-1 font-mono text-[10px] text-muted-foreground shadow-xs sm:inline-flex"
             >
               <span className="text-rose-500">X</span>
-              <span className="text-emerald-500">Y</span>
+              <span className="text-amber-500">Y</span>
               <span className="text-sky-500">Z</span>
             </div>
             <div
@@ -306,9 +306,9 @@ export function InteractiveBoardPreview() {
                           "relative flex items-center justify-center select-none transition-colors duration-200",
                           isDark ? "bg-zinc-700/90" : "bg-stone-200",
                           isTutorSource &&
-                            "bg-amber-500/35 ring-2 ring-inset ring-amber-400",
+                            "bg-amber-500/25 ring-2 ring-inset ring-amber-400",
                           isTutorTarget &&
-                            "bg-emerald-500/40 ring-2 ring-inset ring-emerald-400",
+                            "bg-amber-500/40 ring-2 ring-inset ring-amber-400",
                           isTutorThreat &&
                             "bg-rose-500/30 ring-2 ring-inset ring-rose-500/90",
                           isAiLastMove && "bg-sky-500/30",
@@ -339,7 +339,7 @@ export function InteractiveBoardPreview() {
                         {isTutorTarget && (
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute size-5/6 rounded-full border-2 border-emerald-300/90"
+                            className="pointer-events-none absolute size-5/6 rounded-full border-2 border-amber-300/90"
                           />
                         )}
 
@@ -377,7 +377,7 @@ export function InteractiveBoardPreview() {
                       refY="3"
                       orient="auto"
                     >
-                      <path d="M0,0 L6,3 L0,6 Z" fill="rgb(16 185 129)" />
+                      <path d="M0,0 L6,3 L0,6 Z" fill="rgb(245 158 11)" />
                     </marker>
                   </defs>
                   <line
@@ -385,7 +385,7 @@ export function InteractiveBoardPreview() {
                     y1="550"
                     x2="638"
                     y2="372"
-                    stroke="rgb(16 185 129)"
+                    stroke="rgb(245 158 11)"
                     strokeWidth="16"
                     strokeLinecap="round"
                     strokeOpacity="0.9"
@@ -402,10 +402,10 @@ export function InteractiveBoardPreview() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
                       <Target className="size-4" />
                     </span>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-emerald-500">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-amber-500">
                       Pro AI Tutor
                     </span>
                   </div>
@@ -414,7 +414,7 @@ export function InteractiveBoardPreview() {
                   </Badge>
                 </div>
 
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 text-sm leading-relaxed text-muted-foreground">
+                <div className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-3.5 text-sm leading-relaxed text-muted-foreground">
                   &ldquo;Play <strong className="text-foreground">Ng5</strong> to
                   double-attack the weak{" "}
                   <strong className="text-foreground">f7</strong> pawn with your
@@ -436,7 +436,7 @@ export function InteractiveBoardPreview() {
                         key={tool}
                         className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-1 font-mono text-[10px] text-foreground"
                       >
-                        <Compass className="size-3 text-emerald-500" />
+                        <Compass className="size-3 text-amber-500" />
                         {tool}
                       </span>
                     ))}
@@ -449,7 +449,7 @@ export function InteractiveBoardPreview() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
                       <Bot className="size-4" />
                     </span>
                     <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
@@ -505,15 +505,15 @@ export function InteractiveBoardPreview() {
                       04:48
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-3">
+                  <div className="flex items-center justify-between rounded-xl border border-amber-500/45 bg-amber-500/5 p-3">
                     <div>
                       <p className="text-xs font-semibold text-foreground">
                         You (1655)
                       </p>
-                      <p className="text-[11px] text-emerald-500">Your Turn</p>
+                      <p className="text-[11px] text-amber-500">Your Turn</p>
                     </div>
                     <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-foreground">
-                      <Timer className="size-3.5 text-emerald-500" />
+                      <Timer className="size-3.5 text-amber-500" />
                       04:52
                     </span>
                   </div>
