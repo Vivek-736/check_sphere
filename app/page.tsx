@@ -36,7 +36,7 @@ const STOCKFISH_TIERS = [
     name: "Beginner",
     elo: "~800 ELO",
     desc: "Gentle openings and forgiving tactics while you learn the board.",
-    accent: "bg-emerald-500/15 text-emerald-500",
+    accent: "bg-amber-500/15 text-amber-500",
   },
   {
     level: "Level 2",
@@ -125,13 +125,13 @@ export default function Home() {
           </div>
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
             <div className="animate-hero-badge inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-xs">
-              <span className="inline-block size-2 rounded-full bg-emerald-500" />
+              <span className="inline-block size-2 rounded-full bg-amber-500" />
               <span>3D Multiplayer • Stockfish AI • Vercel eve Agents</span>
             </div>
 
             <h1 className="animate-hero-lead text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Master Chess in{" "}
-              <span className="block text-emerald-500">Three Dimensions.</span>
+              <span className="hero-3d-text block">Master Chess in</span>
+              <span className="hero-3d-gold block">Three Dimensions.</span>
             </h1>
 
             <p className="animate-hero-support max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -212,7 +212,7 @@ export default function Home() {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
             <Card className="hover-card-lift border-border bg-card shadow-xs">
               <CardHeader>
-                <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-500">
+                <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-amber-500/12 text-amber-500">
                   <Box className="size-5" />
                 </div>
                 <CardTitle>Three.js 3D Arena</CardTitle>
@@ -309,7 +309,7 @@ export default function Home() {
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
+                        <span className="flex size-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
                           <MessageSquare className="size-4" />
                         </span>
                         <span className="text-sm font-semibold">
@@ -382,7 +382,7 @@ export default function Home() {
           className="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
         >
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <Badge className="mb-3 bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/20">
+            <Badge className="mb-3 bg-amber-500/15 text-amber-500 hover:bg-amber-500/20">
               Pro Feature • ai_tutor
             </Badge>
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -407,7 +407,7 @@ export default function Home() {
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                      <Compass className="size-4 text-emerald-500" />
+                      <Compass className="size-4 text-amber-500" />
                       {tool.label}
                     </span>
                     <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
@@ -426,7 +426,7 @@ export default function Home() {
 
           <div className="mt-10 flex justify-center">
             <GoToDashboardButton size="lg" variant="outline" className="gap-2">
-              <Eye className="size-4 text-emerald-500" />
+              <Eye className="size-4 text-amber-500" />
               <span>Open Pro Tutor in Dashboard</span>
               <ArrowRight className="size-4" />
             </GoToDashboardButton>
@@ -477,7 +477,7 @@ export default function Home() {
                     "Conversational Vercel eve AI opponent chat",
                   ].map((item) => (
                     <div key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                      <Check className="mt-0.5 size-4 shrink-0 text-amber-500" />
                       <span className="text-muted-foreground">{item}</span>
                     </div>
                   ))}
@@ -494,14 +494,14 @@ export default function Home() {
               </Card>
 
               {/* Pro Plan */}
-              <Card className="relative flex flex-col justify-between border-emerald-500/50 bg-card shadow-xl shadow-emerald-500/5">
+              <Card className="relative flex flex-col justify-between border-amber-500/50 bg-card shadow-xl shadow-amber-500/5">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="flex items-center gap-2 text-xl">
                       <Crown className="size-5 text-amber-500" />
                       <span>Pro</span>
                     </CardTitle>
-                    <Badge className="bg-emerald-500 text-white hover:bg-emerald-600">
+                    <Badge className="bg-amber-500 text-zinc-950 hover:bg-amber-400">
                       AI Tutor Included
                     </Badge>
                   </div>
@@ -530,7 +530,7 @@ export default function Home() {
                     "Full teaching toolset: MultiPV, move grading & ECO openings",
                   ].map((item) => (
                     <div key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                      <Check className="mt-0.5 size-4 shrink-0 text-amber-500" />
                       <span className="text-foreground">{item}</span>
                     </div>
                   ))}
@@ -551,7 +551,7 @@ export default function Home() {
           <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-lg sm:px-12 sm:py-16">
             <div className="mx-auto flex max-w-2xl flex-col items-center gap-5">
               <div className="flex size-12 items-center justify-center rounded-2xl border border-border bg-background shadow-xs">
-                <Layers className="size-6 text-emerald-500" />
+                <Layers className="size-6 text-amber-500" />
               </div>
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 Your 3D Chessboard Awaits
