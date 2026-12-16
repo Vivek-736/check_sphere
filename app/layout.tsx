@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { Roboto_Condensed } from "next/font/google";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 import { ThemeProvider } from "@/components/theme-provider";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 const roboto_condensed = Roboto_Condensed({
   variable: "--font-roboto-condensed",
@@ -47,9 +46,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               enableSystem
               disableTransitionOnChange
             >
-              <div className="fixed top-4 right-4 z-50">
-                <ThemeToggle />
-              </div>
               {children}
             </ThemeProvider>
           </ConvexClientProvider>
