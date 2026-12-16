@@ -2,11 +2,20 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 
+const emptySubscribe = () => () => {};
+
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
+  
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   function toggleTheme() {
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
@@ -35,10 +44,15 @@ export function ThemeToggle() {
       size="icon"
       onClick={toggleTheme}
       aria-label="Toggle theme"
-      className="cursor-pointer"
+      className="cursor-pointer text-foreground"
     >
-      <Sun className="size-4 dark:hidden" />
-      <Moon className="hidden size-4" />
+      {!mounted ? (
+        <Sun className="size-4 opacity-0" />
+      ) : resolvedTheme === "dark" ? (
+        <Sun className="size-4" />
+      ) : (
+        <Moon className="size-4" />
+      )}
     </Button>
   );
 }

@@ -12,7 +12,6 @@
     </linearGradient>
   </defs>
   <circle cx="32" cy="32" r="30" fill="url(#sphereGrad)" stroke="url(#goldGrad)" stroke-width="2.5" />
-  <ellipse cx="32" cy="32" rx="29" ry="11" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.2" transform="rotate(-22 32 32)" />
   <path
     d="M24 46h16v3.5H24V46Zm2-4h12l-1.5-10 4.5-6.5-4.5-4.5 1-5-5.5 3-5.5-3 1 5-4.5 4.5 4.5 6.5L26 42Z"
     fill="url(#goldGrad)"
