@@ -2,15 +2,13 @@
 
 ## 1. Project Overview & Core Capabilities
 
-**CheckSphere** is a 3D online chess platform built with Next.js 16, React 19, Three.js, Convex, Clerk (Auth + Billing), Stockfish, and the Vercel `eve` agent framework.
+**CheckSphere** is a 3D online chess platform built with Next.js 16, React 19, Three.js, Convex, Clerk Auth, Stockfish, and the Vercel `eve` agent framework.
 
 ### Core Features
 1. **3D Chess Experience (Three.js)**: Interactive 3D chessboard and pieces with orbit camera controls, raycasted square/piece selection, legal move indicators, smooth piece animations, and 3D visual tutor overlays (move arrows & tactical square highlights).
 2. **Online PvP Matchmaking (Clerk + Convex)**: Real-time matchmaking queue, ELO/rating tracking, authoritative server-validated moves, live game state sync, clocks, draw/resign flows, and move history.
 3. **AI Opponent (Stockfish + Vercel `eve`)**: Play against Stockfish across **5 difficulty levels** (Level 1: Beginner → Level 5: Grandmaster) paired with a conversational **Vercel `eve` AI Opponent Agent** that talks with the player during gameplay based on board state and evaluation swings.
-4. **Clerk Billing & Pro AI Tutor (\$9.99/mo + Annual)**:
-   - **Free Tier**: 3D Chess, Online PvP Matchmaking, AI Play (Levels 1–5) with `eve` opponent commentary.
-   - **Pro Tier (`pro` plan — \$9.99/month or annual option)**: Unlocks the `ai_tutor` feature — an on-screen **AI Chess Tutor** powered by `eve` with specialized chess teaching tools that visually highlights the best next move on the 3D board, explains *why*, and answers interactive questions in chat.
+4. **AI Chess Tutor (Vercel `eve`)**: An on-screen **AI Chess Tutor** powered by `eve` with specialized chess teaching tools that visually highlights the best next move on the 3D board, explains *why*, and answers interactive questions in chat.
 
 ---
 
@@ -19,7 +17,7 @@
 - **Never assume APIs from memory.** Always consult the installed documentation and skills before writing code:
   - **Next.js 16**: Read `node_modules/next/dist/docs/` (note: `cacheComponents: true` is enabled in `next.config.ts`, so dynamic `auth()` calls must be inside `<Suspense>` or paired with `loading.tsx`).
   - **Convex**: Read `node_modules/convex/docs/what-to-use-when.md` and `.agents/skills/convex-expert/SKILL.md` before editing `convex/`.
-  - **Clerk Auth & Billing**: Follow `.agents/skills/clerk-billing/SKILL.md`, `.agents/skills/clerk-nextjs-patterns/SKILL.md`, `.agents/skills/clerk-cli/SKILL.md`, and `.agents/skills/clerk-webhooks/SKILL.md`. Use `clerk` CLI (`clerk enable billing`, `clerk config pull`, `clerk config patch`, `clerk webhooks listen`) and Clerk MCP tools.
+  - **Clerk Auth**: Follow `.agents/skills/clerk-nextjs-patterns/SKILL.md` and `.agents/skills/clerk-cli/SKILL.md`. Use `clerk` CLI and Clerk MCP tools.
   - **Vercel `eve`**: Read `node_modules/eve/docs/README.md` and `.agents/skills/eve/SKILL.md` after installing `eve` before writing agent code (remember to wrap `defineDynamic` side effects in `ctx.memo(key, fn)`).
 
 ---
@@ -33,8 +31,8 @@
 │  │   Three.js 3D Viewport   │  │       Game HUD & Interactive Panels   │  │
 │  │  - Board & 3D Pieces     │  │  - Clocks, SAN History, Captured      │  │
 │  │  - Raycasting & Anims    │  │  - AI Opponent Chat (eve)             │  │
-│  │  - 3D Tutor Overlays     │  │  - Pro AI Tutor Chat & Tools (eve)    │  │
-│  │    (Arrows & Highlights) │  │  - Clerk <PricingTable /> / <Show>    │  │
+│  │  - 3D Tutor Overlays     │  │  - AI Tutor Chat & Tools (eve)        │  │
+│  │    (Arrows & Highlights) │  │  - Clerk <UserButton /> / Profile     │  │
 │  └────────────┬─────────────┘  └───────────────────┬───────────────────┘  │
 │               │          chess.js + Stockfish WASM │                      │
 │               └──────────────────┬─────────────────┘                      │
@@ -44,13 +42,13 @@
          ▼                         ▼                         ▼
 ┌─────────────────┐      ┌──────────────────┐      ┌───────────────────────┐
 │   Clerk Auth    │      │  Convex Backend  │      │  Next.js API Routes   │
-│  & Billing      │      │  (Realtime DB)   │      │  (Vercel eve Runtime) │
+│                 │      │  (Realtime DB)   │      │  (Vercel eve Runtime) │
 │                 │      │                  │      │                       │
 │ - User Sessions │◄────►│ - users          │      │ - Opponent Agent      │
-│ - has({plan})   │      │ - matchmaking    │      │ - Pro Tutor Agent     │
-│ - has({feature})│      │ - games & moves  │      │   (gated by           │
-│ - PricingTable  │      │ - Server-side    │      │    ai_tutor feature)  │
-│ - Webhooks      │      │   move validation│      │ - Stockfish / Tools   │
+│ - auth() /      │      │ - matchmaking    │      │ - AI Tutor Agent      │
+│   auth.protect()│      │ - games & moves  │      │ - Stockfish / Tools   │
+│ - UserProfile   │      │ - Server-side    │      │                       │
+│                 │      │   move validation│      │                       │
 └─────────────────┘      └──────────────────┘      └───────────────────────┘
 ```
 
@@ -62,7 +60,7 @@
 - **Interaction & Overlays**:
   - Raycaster maps pointer clicks to board squares (`a1`–`h8`).
   - Highlights selected piece, legal destination squares, and last move.
-  - **Pro Tutor 3D Overlay Layer**: Renders 3D directional arrows (source → target square) and pulsing square rings (threatened pieces, tactical motifs, recommended move) driven by the Tutor Agent's tool outputs.
+  - **AI Tutor 3D Overlay Layer**: Renders 3D directional arrows (source → target square) and pulsing square rings (threatened pieces, tactical motifs, recommended move) driven by the Tutor Agent's tool outputs.
 
 #### B. Realtime PvP & Persistence (`Convex`)
 - **Auth**: `convex/auth.config.ts` validates Clerk JWTs via `CLERK_JWT_ISSUER_DOMAIN`. Every mutation/query derives caller identity from `ctx.auth.getUserIdentity()` (never from client-supplied user IDs).
@@ -87,8 +85,8 @@
    - Active during AI matches (Levels 1–5).
    - Adapts persona to the selected difficulty level (encouraging beginner coach vs. sharp grandmaster rival).
    - Reacts to gameplay events (opening choice, captures, blunders/eval swings, check, checkmate) and responds to player chat messages mid-game.
-2. **Pro AI Tutor Agent (`agents/chess-tutor/`)** *(Pro-gated)*:
-   - Active on-screen for users with `has({ feature: 'ai_tutor' })`.
+2. **AI Tutor Agent (`agents/chess-tutor/`)**:
+   - Active on-screen for signed-in players (protected via `auth()` inside `<Suspense>`).
    - Equipped with structured teaching tools:
      - `analyze_position`: Evaluates current FEN with Stockfish MultiPV (top 3 lines, centipawn/mate score).
      - `explain_best_move`: Identifies the best move and explains the strategic/tactical reasoning in plain language.
@@ -96,19 +94,6 @@
      - `evaluate_user_move`: Compares a user's played or candidate move against the engine best move (Brilliant / Best / Good / Inaccuracy / Mistake / Blunder).
      - `get_opening_info`: Identifies opening name, ECO code, and key middlegame plans.
      - `show_variation_line`: Walks through a 3–5 ply continuation to demonstrate *why* a move works or fails.
-
-#### E. Clerk Billing & Entitlement Gating
-- **Configuration**:
-  - Enable user billing via `clerk enable billing --for user` (ensure `Membership optional` in Organizations settings if orgs are enabled).
-  - Manage plans/features via `clerk config pull --keys billing` and `clerk config patch --file billing.json` (or Clerk Dashboard → Billing → Plans → **User Plans** tab).
-  - **Plans**:
-    - `free_user` (default): Standard 3D chess, PvP matchmaking, Stockfish AI + `eve` opponent chat.
-    - `pro`: **\$9.99/month** (`amount: 999`, `currency: "usd"`, `payer_type: "user"`, `is_recurring: true`) + **Annual payment option** (`planPeriod: "annual"`).
-  - **Feature**: `ai_tutor` attached to the `pro` plan.
-- **Enforcement**:
-  - **Server Components / API Routes**: `const { userId, has } = await auth()` → check `has({ feature: 'ai_tutor' })` before calling the Tutor `eve` agent or returning tutor analysis. Wrap dynamic `auth()` reads in `<Suspense>` to satisfy `cacheComponents: true`.
-  - **Client UI**: `useAuth().has?.({ feature: 'ai_tutor' })` to render the interactive Pro Tutor panel or show an upgrade prompt linking to `/pricing`.
-  - **Webhooks**: `/api/webhooks/clerk` using `verifyWebhook` to handle subscription lifecycle events if syncing entitlement metadata to Convex.
 
 ---
 
@@ -132,22 +117,15 @@
 - [ ] Create the Next.js API route for `eve` opponent streaming/turns, passing game context (FEN, SAN, eval delta, difficulty persona).
 - [ ] Build `/play/ai` with difficulty selector (1–5), side selector (White/Black/Random), and live `eve` opponent chat sidebar.
 
-### Phase 4: Clerk Billing (\$9.99/mo + Annual) & Feature Gating
-- [ ] Link Clerk project (`clerk link`) and enable User Billing (`clerk enable billing --for user`).
-- [ ] Configure the `pro` User Plan (\$9.99/month + annual billing option) and `ai_tutor` feature via `clerk config patch` / Clerk Dashboard.
-- [ ] Create `/pricing` page using `<PricingTable />` (and/or `<CheckoutButton planPeriod="month" | "annual" />`) and `/account/[[...account]]` with `<UserProfile />`.
-- [ ] Implement server-side `has({ feature: 'ai_tutor' })` guards (with `<Suspense>` / `loading.tsx` for `cacheComponents: true`) and client-side `useAuth().has` checks.
-- [ ] Set up Clerk billing webhook handler (`/api/webhooks/clerk`) with `verifyWebhook` and test locally with `clerk webhooks listen`.
-
-### Phase 5: Pro AI Tutor (`eve` + Teaching Tools + 3D Visual Overlays)
+### Phase 4: AI Tutor (`eve` + Teaching Tools + 3D Visual Overlays)
 - [ ] Scaffold the `eve` Chess Tutor agent (`agents/chess-tutor/`) with teaching tools (`analyze_position`, `explain_best_move`, `highlight_squares_3d`, `evaluate_user_move`, `get_opening_info`, `show_variation_line`).
 - [ ] Add 3D visual annotation rendering to `ChessBoard3D.tsx` (best-move 3D arrows, threat/tactical square highlights, variation preview).
-- [ ] Build the Pro AI Tutor interactive chat drawer/sidebar gated by `ai_tutor`, allowing Pro users to ask questions, request hints ("Show best move & why"), and review move quality in real time.
+- [ ] Build the AI Tutor interactive chat drawer/sidebar, allowing players to ask questions, request hints ("Show best move & why"), and review move quality in real time.
 
-### Phase 6: Verification, Hardening & Polish
+### Phase 5: Verification, Hardening & Polish
 - [ ] Run Convex authorization audit (`convex-authz`) and code review (`convex-reviewer`) to ensure zero IDOR or client-trusted identity bugs.
 - [ ] Run `tsc --noEmit`, `pnpm lint`, and `pnpm build` (verifying `cacheComponents: true` passes cleanly).
-- [ ] Verify all flows end-to-end: Clerk sign-in, PvP matchmaking between two sessions, Stockfish AI Levels 1–5 + `eve` opponent chat, Clerk Billing checkout (dev gateway), and Pro AI Tutor 3D visual explanations.
+- [ ] Verify all flows end-to-end: Clerk sign-in, PvP matchmaking between two sessions, Stockfish AI Levels 1–5 + `eve` opponent chat, and AI Tutor 3D visual explanations.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
