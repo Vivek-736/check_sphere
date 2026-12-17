@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Badge } from "@/components/ui/badge";
 
 type NavItem = {
   label: string;
@@ -52,6 +51,8 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
         : pathname.startsWith(item.href)
     ) ?? NAV_ITEMS[0];
 
+  const isSandbox = pathname.startsWith("/dashboard/sandbox");
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex min-h-screen max-w-[1600px] gap-4 p-3 sm:p-4 lg:gap-5 lg:p-5">
@@ -73,25 +74,30 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
           )}
         >
           {/* Sidebar Header */}
-          <div className="space-y-4 p-3">
+          <div className="space-y-5 p-4">
             <div
               className={cn(
-                "flex items-center",
-                collapsed ? "justify-center" : "justify-between px-1"
+                "flex items-center border-b border-border/70 pb-4",
+                collapsed ? "justify-center" : "justify-between"
               )}
             >
               <Link
                 href="/"
-                className="flex items-center gap-2.5 font-semibold tracking-tight transition-opacity hover:opacity-85"
+                className={cn(
+                  "flex items-center gap-3 font-semibold tracking-tight transition-opacity hover:opacity-85",
+                  !collapsed && "px-3"
+                )}
               >
-                <Image
-                  src="/logo.svg"
-                  alt="CheckSphere logo"
-                  width={28}
-                  height={28}
-                  priority
-                  className="size-7 shrink-0"
-                />
+                <span className="flex size-6 shrink-0 items-center justify-center">
+                  <Image
+                    src="/logo.svg"
+                    alt="CheckSphere logo"
+                    width={24}
+                    height={24}
+                    priority
+                    className="size-6"
+                  />
+                </span>
                 {!collapsed && (
                   <span className="text-base font-bold tracking-tight">
                     CheckSphere
@@ -110,7 +116,12 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
             </div>
 
             {/* Navigation Links */}
-            <nav aria-label="Dashboard navigation" className="space-y-1">
+            <nav aria-label="Dashboard navigation" className="space-y-2">
+              {!collapsed && (
+                <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/75">
+                  Navigation
+                </p>
+              )}
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive =
@@ -125,11 +136,11 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
                     onClick={() => setMobileOpen(false)}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      "group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors duration-150",
+                      "group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-150",
                       collapsed && "justify-center px-0",
                       isActive
-                        ? "border-amber-500/40 bg-amber-500/12 text-foreground shadow-xs"
-                        : "border-transparent text-muted-foreground hover:border-border/70 hover:bg-muted/50 hover:text-foreground"
+                        ? "border-amber-500/45 bg-amber-500/12 text-foreground shadow-xs"
+                        : "border-transparent text-muted-foreground hover:border-border/80 hover:bg-muted/50 hover:text-foreground"
                     )}
                   >
                     {isActive && (
@@ -138,30 +149,18 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
                         className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full bg-amber-500"
                       />
                     )}
-                    <Icon
-                      className={cn(
-                        "size-4.5 shrink-0 transition-colors",
-                        isActive
-                          ? "text-amber-500"
-                          : "text-muted-foreground group-hover:text-foreground"
-                      )}
-                    />
-                    {!collapsed && (
-                      <>
-                        <span className="flex-1 truncate">{item.label}</span>
-                        {item.badge && (
-                          <Badge
-                            variant="outline"
-                            className={cn(
-                              "px-1.5 py-0 font-mono text-[10px]",
-                              isActive &&
-                              "border-amber-500/40 bg-amber-500/10 text-amber-500"
-                            )}
-                          >
-                            {item.badge}
-                          </Badge>
+                    <span className="flex size-6 shrink-0 items-center justify-center">
+                      <Icon
+                        className={cn(
+                          "size-4.5 transition-colors",
+                          isActive
+                            ? "text-amber-500"
+                            : "text-muted-foreground group-hover:text-foreground"
                         )}
-                      </>
+                      />
+                    </span>
+                    {!collapsed && (
+                      <span className="flex-1 truncate">{item.label}</span>
                     )}
                   </Link>
                 );
@@ -170,7 +169,7 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
           </div>
 
           {/* Sidebar Footer: Home + Collapse Toggle */}
-          <div className="space-y-2 border-t border-border p-3">
+          <div className="space-y-2 border-t border-border/80 p-4">
             <Link
               href="/"
               title={collapsed ? "Back to Home" : undefined}
@@ -179,7 +178,9 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
                 collapsed && "justify-center px-0"
               )}
             >
-              <Home className="size-4 shrink-0" />
+              <span className="flex size-6 shrink-0 items-center justify-center">
+                <Home className="size-4" />
+              </span>
               {!collapsed && <span>Back to Home</span>}
             </Link>
 
@@ -188,53 +189,82 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
               onClick={() => setCollapsed((prev) => !prev)}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               className={cn(
-                "hidden w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-background/60 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground lg:flex",
+                "hidden w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-background/60 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground lg:flex",
                 collapsed && "justify-center px-0"
               )}
             >
-              {collapsed ? (
-                <PanelLeftOpen className="size-4 shrink-0" />
-              ) : (
-                <>
-                  <PanelLeftClose className="size-4 shrink-0" />
-                  <span>Collapse Sidebar</span>
-                </>
-              )}
+              <span className="flex size-6 shrink-0 items-center justify-center">
+                {collapsed ? (
+                  <PanelLeftOpen className="size-4" />
+                ) : (
+                  <PanelLeftClose className="size-4" />
+                )}
+              </span>
+              {!collapsed && <span>Collapse Sidebar</span>}
             </button>
           </div>
         </aside>
 
         {/* Main Content Column */}
-        <div className="flex min-h-[calc(100vh-1.5rem)] min-w-0 flex-1 flex-col gap-4 sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-2.5rem)] lg:gap-5">
-          <header className="flex h-14 shrink-0 items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 shadow-xs sm:px-5">
-            <div className="flex items-center gap-3">
+        <div
+          className={cn(
+            "flex min-h-[calc(100vh-1.5rem)] min-w-0 flex-1 flex-col gap-4 sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-2.5rem)] lg:gap-5",
+            isSandbox && "lg:h-[calc(100vh-2.5rem)] lg:overflow-hidden"
+          )}
+        >
+          {!isSandbox ? (
+            <header className="flex h-14 shrink-0 items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 shadow-xs sm:px-5">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(true)}
+                  aria-label="Open navigation"
+                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-background/70 text-foreground lg:hidden"
+                >
+                  <Menu className="size-4" />
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold tracking-tight text-foreground">
+                    {activeItem.label}
+                  </span>
+                  <span className="hidden text-xs text-muted-foreground sm:inline">
+                    • CheckSphere 3D
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <ThemeToggle />
+                <UserButton />
+              </div>
+            </header>
+          ) : (
+            <div className="flex items-center justify-between lg:hidden">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation"
-                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-background/70 text-foreground lg:hidden"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-foreground"
               >
                 <Menu className="size-4" />
               </button>
-
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold tracking-tight text-foreground">
-                  {activeItem.label}
-                </span>
-                <span className="hidden text-xs text-muted-foreground sm:inline">
-                  • CheckSphere 3D
-                </span>
+                <ThemeToggle />
+                <UserButton />
               </div>
             </div>
-
-            <div className="flex items-center gap-2.5">
-              <ThemeToggle />
-              <UserButton />
-            </div>
-          </header>
+          )}
 
           {/* Page Content */}
-          <main className="flex flex-1 flex-col">{children}</main>
+          <main
+            className={cn(
+              "flex flex-1 flex-col",
+              isSandbox && "lg:min-h-0 lg:overflow-hidden"
+            )}
+          >
+            {children}
+          </main>
         </div>
       </div>
     </div>
