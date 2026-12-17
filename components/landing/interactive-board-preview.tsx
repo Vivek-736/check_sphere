@@ -70,7 +70,7 @@ const SIDEBAR_MODES: {
 }[] = [
   {
     id: "tutor",
-    label: "Pro AI Tutor",
+    label: "AI Tutor",
     sublabel: "Visual 3D hints",
     icon: Sparkles,
     iconColor: "text-amber-500",
@@ -193,7 +193,7 @@ export function InteractiveBoardPreview() {
               <span>{is3D ? "3D Depth" : "2D Flat"}</span>
             </button>
             <Badge variant="outline" className="hidden font-mono text-[11px] sm:inline-flex">
-              {mode === "tutor" && "Pro Tutor Active • +1.85"}
+              {mode === "tutor" && "AI Tutor Active • +1.85"}
               {mode === "ai" && "Stockfish Level 4 • 2000 ELO"}
               {mode === "pvp" && "Live PvP • 5+0 Blitz"}
             </Badge>
@@ -406,7 +406,7 @@ export function InteractiveBoardPreview() {
                       <Target className="size-4" />
                     </span>
                     <span className="text-xs font-semibold uppercase tracking-wider text-amber-500">
-                      Pro AI Tutor
+                      AI Chess Tutor
                     </span>
                   </div>
                   <Badge variant="secondary" className="font-mono text-[10px]">

@@ -3,10 +3,8 @@ import {
   ArrowRight,
   Bot,
   Box,
-  Check,
   Compass,
   Cpu,
-  Crown,
   Eye,
   GraduationCap,
   Layers,
@@ -24,7 +22,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -138,7 +135,7 @@ export default function Home() {
               Play real-time 3D PvP matches against authenticated players,
               challenge calibrated Stockfish AI from Beginner to Grandmaster
               with a conversational
-              opponent, and unlock an interactive Pro AI Tutor that visually
+              opponent, and train with an interactive AI Chess Tutor that visually
               shows your best next move on the board.
             </p>
 
@@ -154,7 +151,7 @@ export default function Home() {
                 className="h-11 gap-2 px-5 text-base"
               >
                 <Sparkles className="size-4 text-amber-500" />
-                <span>Try Pro AI Tutor</span>
+                <span>Try AI Chess Tutor</span>
               </GoToDashboardButton>
             </div>
 
@@ -178,7 +175,7 @@ export default function Home() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="size-3.5 text-foreground/70" />
-                Clerk Auth &amp; Billing
+                Clerk Auth
               </span>
             </div>
           </div>
@@ -267,9 +264,9 @@ export default function Home() {
                 <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-violet-500/12 text-violet-500">
                   <GraduationCap className="size-5" />
                 </div>
-                <CardTitle>Pro AI Chess Tutor</CardTitle>
+                <CardTitle>AI Chess Tutor</CardTitle>
                 <CardDescription>
-                  Unlocked via Clerk Billing—an on-screen{" "}
+                  An on-screen{" "}
                   <code className="font-mono text-foreground">eve</code> tutor
                   with 6 specialized teaching tools.
                 </CardDescription>
@@ -376,20 +373,20 @@ export default function Home() {
           </div>
         </section>
 
-        {/* PRO AI TUTOR & TEACHING TOOLS */}
+        {/* AI CHESS TUTOR & TEACHING TOOLS */}
         <section
           id="pro-tutor"
           className="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
         >
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <Badge className="mb-3 bg-amber-500/15 text-amber-500 hover:bg-amber-500/20">
-              Pro Feature • ai_tutor
+              AI Chess Tutor • Vercel eve
             </Badge>
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               An On-Screen AI Tutor That Shows You Why
             </h2>
             <p className="mt-3 text-muted-foreground sm:text-lg">
-              Pro members unlock a dedicated Vercel{" "}
+              Signed-in players get a dedicated Vercel{" "}
               <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
                 eve
               </code>{" "}
@@ -427,127 +424,15 @@ export default function Home() {
           <div className="mt-10 flex justify-center">
             <GoToDashboardButton size="lg" variant="outline" className="gap-2">
               <Eye className="size-4 text-amber-500" />
-              <span>Open Pro Tutor in Dashboard</span>
+              <span>Open AI Tutor in Dashboard</span>
               <ArrowRight className="size-4" />
             </GoToDashboardButton>
           </div>
         </section>
 
-        {/* PRICING SECTION (Clerk Billing) */}
-        <section
-          id="pricing"
-          className="scroll-mt-20 border-t border-border/60 bg-muted/25 py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto mb-12 max-w-2xl text-center">
-              <Badge variant="outline" className="mb-3">
-                Clerk Billing • Monthly &amp; Annual
-              </Badge>
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Simple, Transparent Plans
-              </h2>
-              <p className="mt-3 text-muted-foreground sm:text-lg">
-                Play 3D PvP and Stockfish AI free forever. Upgrade to Pro for
-                $9.99/month—or save with annual billing—to unlock your visual
-                AI Chess Tutor.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {/* Free Plan */}
-              <Card className="flex flex-col justify-between border-border/80 bg-card/85">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl">Free</CardTitle>
-                    <Badge variant="secondary">Starter</Badge>
-                  </div>
-                  <div className="mt-2 flex items-baseline gap-1">
-                    <span className="text-4xl font-bold tracking-tight">$0</span>
-                    <span className="text-sm text-muted-foreground">/ forever</span>
-                  </div>
-                  <CardDescription className="pt-1">
-                    Everything you need to play 3D chess online and against AI.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  {[
-                    "Full Three.js 3D chessboard & piece animations",
-                    "Online PvP matchmaking with Clerk + Convex sync",
-                    "Stockfish AI across all 5 difficulty levels",
-                    "Conversational Vercel eve AI opponent chat",
-                  ].map((item) => (
-                    <div key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 size-4 shrink-0 text-amber-500" />
-                      <span className="text-muted-foreground">{item}</span>
-                    </div>
-                  ))}
-                </CardContent>
-                <CardFooter>
-                  <GoToDashboardButton
-                    variant="outline"
-                    className="w-full gap-2"
-                  >
-                    <span>Start Playing Free</span>
-                    <ArrowRight className="size-4" />
-                  </GoToDashboardButton>
-                </CardFooter>
-              </Card>
-
-              {/* Pro Plan */}
-              <Card className="relative flex flex-col justify-between border-amber-500/50 bg-card shadow-xl shadow-amber-500/5">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-xl">
-                      <Crown className="size-5 text-amber-500" />
-                      <span>Pro</span>
-                    </CardTitle>
-                    <Badge className="bg-amber-500 text-zinc-950 hover:bg-amber-400">
-                      AI Tutor Included
-                    </Badge>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                    <span className="text-4xl font-bold tracking-tight">
-                      $9.99
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      / month
-                    </span>
-                    <Badge variant="outline" className="text-[11px]">
-                      Annual option available
-                    </Badge>
-                  </div>
-                  <CardDescription className="pt-1">
-                    Unlock the visual 3D AI Chess Tutor and interactive coaching
-                    tools.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  {[
-                    "Everything in Free (3D PvP + 5-level AI)",
-                    "On-screen Pro AI Tutor powered by Vercel eve",
-                    "Visual 3D best-move arrows & threat highlights",
-                    "Interactive Q&A chat during live or review play",
-                    "Full teaching toolset: MultiPV, move grading & ECO openings",
-                  ].map((item) => (
-                    <div key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 size-4 shrink-0 text-amber-500" />
-                      <span className="text-foreground">{item}</span>
-                    </div>
-                  ))}
-                </CardContent>
-                <CardFooter>
-                  <GoToDashboardButton className="w-full gap-2">
-                    <span>Upgrade to Pro in Dashboard</span>
-                    <ArrowRight className="size-4" />
-                  </GoToDashboardButton>
-                </CardFooter>
-              </Card>
-            </div>
-          </div>
-        </section>
-
         {/* FINAL CTA */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <section className="border-t border-border/60 bg-muted/25 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-lg sm:px-12 sm:py-16">
             <div className="mx-auto flex max-w-2xl flex-col items-center gap-5">
               <div className="flex size-12 items-center justify-center rounded-2xl border border-border bg-background shadow-xs">
@@ -565,6 +450,7 @@ export default function Home() {
                 <ArrowRight className="size-4" />
               </GoToDashboardButton>
             </div>
+          </div>
           </div>
         </section>
       </main>
@@ -595,10 +481,7 @@ export default function Home() {
               Stockfish AI
             </a>
             <a href="#pro-tutor" className="hover:text-foreground">
-              Pro Tutor
-            </a>
-            <a href="#pricing" className="hover:text-foreground">
-              Pricing
+              AI Tutor
             </a>
             <GoToDashboardButton
               variant="link"

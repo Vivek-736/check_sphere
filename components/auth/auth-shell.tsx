@@ -104,7 +104,7 @@ export function AuthShell({ mode, children }: AuthShellProps) {
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               {isSignIn
                 ? "Resume rated 3D PvP matches, Stockfish battles, and AI coaching."
-                : "Play real-time 3D PvP, challenge 5-tier Stockfish AI, and train with your Pro Tutor."}
+                : "Play real-time 3D PvP, challenge 5-tier Stockfish AI, and train with your AI Tutor."}
             </p>
           </div>
 
@@ -113,7 +113,7 @@ export function AuthShell({ mode, children }: AuthShellProps) {
             <div className="mb-3 flex items-center justify-between text-xs">
               <span className="inline-flex items-center gap-1.5 font-semibold text-amber-500">
                 <Target className="size-3.5" />
-                <span>Pro AI Tutor • 4. Ng5!</span>
+                <span>AI Chess Tutor • 4. Ng5!</span>
               </span>
               <span className="rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                 +1.85
