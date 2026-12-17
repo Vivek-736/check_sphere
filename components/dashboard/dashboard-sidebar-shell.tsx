@@ -39,10 +39,26 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
 
-export function DashboardSidebarShell({ children }: { children: ReactNode }) {
+const SIDEBAR_COOKIE_NAME = "checksphere_sidebar_collapsed";
+
+export function DashboardSidebarShell({
+  children,
+  defaultCollapsed = false,
+}: {
+  children: ReactNode;
+  defaultCollapsed?: boolean;
+}) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      document.cookie = `${SIDEBAR_COOKIE_NAME}=${String(next)}; path=/; max-age=31536000; SameSite=Lax`;
+      return next;
+    });
+  }
 
   const activeItem =
     NAV_ITEMS.find((item) =>
@@ -186,7 +202,7 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
 
             <button
               type="button"
-              onClick={() => setCollapsed((prev) => !prev)}
+              onClick={toggleCollapsed}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               className={cn(
                 "hidden w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-background/60 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground lg:flex",
