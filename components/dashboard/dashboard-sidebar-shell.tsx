@@ -19,9 +19,9 @@ import {
   User,
   X,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 
 type NavItem = {
   label: string;
@@ -32,15 +32,10 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Arena", href: "/dashboard", icon: LayoutDashboard },
-  { label: "3D Sandbox", href: "/dashboard/sandbox", icon: Box, badge: "3D" },
-  { label: "Online PvP", href: "/dashboard/pvp", icon: Swords, badge: "Live" },
-  { label: "Play vs AI", href: "/dashboard/ai", icon: Bot, badge: "1–5" },
-  {
-    label: "AI Tutor",
-    href: "/dashboard/tutor",
-    icon: GraduationCap,
-    badge: "eve",
-  },
+  { label: "3D Sandbox", href: "/dashboard/sandbox", icon: Box },
+  { label: "Online PvP", href: "/dashboard/pvp", icon: Swords },
+  { label: "Play vs AI", href: "/dashboard/ai", icon: Bot },
+  { label: "AI Tutor", href: "/dashboard/tutor", icon: GraduationCap },
   { label: "Leaderboard", href: "/dashboard/leaderboard", icon: Trophy },
   { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
@@ -113,17 +108,6 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
                 <X className="size-4" />
               </button>
             </div>
-
-            {/* Gaming Status Pill */}
-            {!collapsed && (
-              <div className="flex items-center justify-between rounded-xl border border-border bg-background/70 px-3 py-2 text-[11px]">
-                <span className="inline-flex items-center gap-1.5 font-medium text-amber-500">
-                  <span className="size-1.5 rounded-full bg-amber-500" />
-                  Arena Online
-                </span>
-                <span className="font-mono text-muted-foreground">v1.0</span>
-              </div>
-            )}
 
             {/* Navigation Links */}
             <nav aria-label="Dashboard navigation" className="space-y-1">
@@ -221,9 +205,8 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Main Content Column */}
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          {/* Top Bar */}
-          <header className="flex h-14 items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 shadow-xs sm:px-5">
+        <div className="flex min-h-[calc(100vh-1.5rem)] min-w-0 flex-1 flex-col gap-4 sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-2.5rem)] lg:gap-5">
+          <header className="flex h-14 shrink-0 items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 shadow-xs sm:px-5">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -251,7 +234,7 @@ export function DashboardSidebarShell({ children }: { children: ReactNode }) {
           </header>
 
           {/* Page Content */}
-          <main className="flex-1 pb-6">{children}</main>
+          <main className="flex flex-1 flex-col">{children}</main>
         </div>
       </div>
     </div>

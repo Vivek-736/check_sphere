@@ -15,9 +15,12 @@ const userDocValidator = v.object({
 });
 
 export const ensureCurrentUser = mutation({
-  args: {},
+  args: {
+    username: v.optional(v.string()),
+    avatarUrl: v.optional(v.string()),
+  },
   returns: userDocValidator,
-  handler: async (ctx) => {
+  handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {
       throw new Error("Unauthorized");
@@ -28,19 +31,25 @@ export const ensureCurrentUser = mutation({
       .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
       .unique();
 
+    const cleanedArgName = args.username?.trim();
     const preferredName =
+      identity.preferredUsername ??
       identity.nickname ??
       identity.name ??
+      identity.givenName ??
       identity.email?.split("@")[0] ??
+      (cleanedArgName && cleanedArgName.length > 0 ? cleanedArgName : undefined) ??
       "Player";
+
+    const preferredAvatar = identity.pictureUrl ?? args.avatarUrl;
 
     if (existing) {
       const updates: { username?: string; avatarUrl?: string } = {};
       if (preferredName && existing.username !== preferredName) {
         updates.username = preferredName;
       }
-      if (identity.pictureUrl && existing.avatarUrl !== identity.pictureUrl) {
-        updates.avatarUrl = identity.pictureUrl;
+      if (preferredAvatar && existing.avatarUrl !== preferredAvatar) {
+        updates.avatarUrl = preferredAvatar;
       }
       if (Object.keys(updates).length > 0) {
         await ctx.db.patch(existing._id, updates);
@@ -53,7 +62,7 @@ export const ensureCurrentUser = mutation({
     const newId = await ctx.db.insert("users", {
       clerkId: identity.subject,
       username: preferredName,
-      avatarUrl: identity.pictureUrl,
+      avatarUrl: preferredAvatar,
       rating: 1200,
       wins: 0,
       losses: 0,
