@@ -243,13 +243,7 @@ export function LandingNavbar() {
               href="#pro-tutor"
               className="transition-colors hover:text-foreground"
             >
-              Pro AI Tutor
-            </a>
-            <a
-              href="#pricing"
-              className="transition-colors hover:text-foreground"
-            >
-              Pricing
+              AI Tutor
             </a>
           </nav>
 
