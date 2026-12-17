@@ -141,7 +141,7 @@ export default function Home() {
 
             <div className="animate-hero-support flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
               <GoToDashboardButton size="lg" className="h-11 gap-2 px-6 text-base">
-                <span>Play Now — Go to Dashboard</span>
+                <span>Play Now</span>
                 <ArrowRight className="size-4" />
               </GoToDashboardButton>
 
@@ -151,7 +151,7 @@ export default function Home() {
                 className="h-11 gap-2 px-5 text-base"
               >
                 <Sparkles className="size-4 text-amber-500" />
-                <span>Try AI Chess Tutor</span>
+                <span>Try AI Tutor</span>
               </GoToDashboardButton>
             </div>
 

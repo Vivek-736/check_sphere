@@ -26,11 +26,7 @@ import {
 import { api } from "@/convex/_generated/api";
 import { cn } from "@/lib/utils";
 
-type DashboardShellProps = {
-  clerkUserId: string;
-};
-
-export function DashboardShell({ clerkUserId: _clerkUserId }: DashboardShellProps) {
+export function DashboardShell() {
   const { user: clerkUser } = useUser();
   const { isAuthenticated, isLoading } = useConvexAuth();
   const ensureUser = useMutation(api.users.ensureCurrentUser);
