@@ -403,6 +403,50 @@ Navigate to `http://localhost:3000` to enter **CheckSphere**! ♟️
 
 ---
 
+## 🌐 Deployment (Convex & Vercel)
+
+### 1. Deploy Convex Production Backend
+1. Push your schema and backend functions to your Convex production deployment:
+   ```bash
+   npx convex deploy
+   ```
+2. Set your production Clerk JWT issuer domain in Convex (required by `convex/auth.config.ts`):
+   ```bash
+   npx convex env set CLERK_JWT_ISSUER_DOMAIN https://your-clerk-domain.clerk.accounts.dev --prod
+   ```
+3. Copy your production **Convex URL** (`https://<your-deployment>.convex.cloud`) and **Deploy Key** from the Convex Dashboard.
+
+### 2. Deploy Next.js Frontend to Vercel
+1. Connect **`https://github.com/Vivek-736/check_sphere`** in the [Vercel Dashboard](https://vercel.com/new) (or run `npx vercel --prod` from the CLI).
+2. Add the following **Environment Variables** in Vercel Project Settings:
+   ```env
+   # Clerk Authentication (Production Keys)
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_...
+   CLERK_SECRET_KEY=sk_live_...
+   NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+   NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+   NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/dashboard
+   NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/dashboard
+
+   # Convex Production Deployment
+   NEXT_PUBLIC_CONVEX_URL=https://<your-deployment>.convex.cloud
+   NEXT_PUBLIC_CONVEX_SITE_URL=https://<your-deployment>.convex.site
+   CONVEX_DEPLOY_KEY=prod:...
+
+   # OpenRouter AI
+   OPENROUTER_API_KEY=sk-or-v1-...
+   ```
+3. *(Optional)* Set the Vercel **Build Command** to automatically deploy Convex functions alongside each production build:
+   ```bash
+   npx convex deploy --cmd "pnpm build"
+   ```
+4. Verify locally before pushing:
+   ```bash
+   pnpm build
+   ```
+
+---
+
 ## 🧑‍💻 Meet The Developer
 
 <div align="center">
@@ -424,8 +468,6 @@ Navigate to `http://localhost:3000` to enter **CheckSphere**! ♟️
 **Full-Stack & 3D Web Developer**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Vivek--736-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vivek-736)
-
-3D Three.js engine, Convex real-time multiplayer, Clerk auth, DiceBear identity & OpenRouter AI coaching
 
 </td>
 </tr>
