@@ -49,6 +49,7 @@ export function DashboardSidebarShell({
   defaultCollapsed?: boolean;
 }) {
   const pathname = usePathname();
+  
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -68,6 +69,8 @@ export function DashboardSidebarShell({
     ) ?? NAV_ITEMS[0];
 
   const isSandbox = pathname.startsWith("/dashboard/sandbox");
+  const isProfile = pathname.startsWith("/dashboard/profile");
+  const hideHeader = isSandbox || isProfile;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -225,10 +228,11 @@ export function DashboardSidebarShell({
         <div
           className={cn(
             "flex min-h-[calc(100vh-1.5rem)] min-w-0 flex-1 flex-col gap-4 sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-2.5rem)] lg:gap-5",
-            isSandbox && "lg:h-[calc(100vh-2.5rem)] lg:overflow-hidden"
+            hideHeader && "lg:h-[calc(100vh-2.5rem)] lg:overflow-hidden"
           )}
         >
-          {!isSandbox ? (
+          {/* Top Bar (hidden on /dashboard/sandbox and /dashboard/profile) */}
+          {!hideHeader ? (
             <header className="flex h-14 shrink-0 items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 shadow-xs sm:px-5">
               <div className="flex items-center gap-3">
                 <button
@@ -276,7 +280,7 @@ export function DashboardSidebarShell({
           <main
             className={cn(
               "flex flex-1 flex-col",
-              isSandbox && "lg:min-h-0 lg:overflow-hidden"
+              hideHeader && "lg:min-h-0 lg:overflow-hidden"
             )}
           >
             {children}

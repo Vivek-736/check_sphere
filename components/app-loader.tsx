@@ -5,7 +5,7 @@ export function AppLoader({ label = "Loading CheckSphere..." }: { label?: string
     <div
       role="status"
       aria-live="polite"
-      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground"
+      className="flex min-h-full w-full flex-1 flex-col items-center justify-center gap-4 bg-background text-foreground"
     >
       <div className="relative flex size-16 items-center justify-center">
         <span className="absolute inset-0 animate-spin rounded-full border-2 border-border border-t-amber-500" />
