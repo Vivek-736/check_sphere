@@ -19,7 +19,7 @@
 [![Clerk](https://img.shields.io/badge/Clerk-Auth-6C47FF?style=for-the-badge&logo=clerk&logoColor=white)](https://clerk.com/)
 [![OpenRouter](https://img.shields.io/badge/OpenRouter-Nemotron_Ultra-F59E0B?style=for-the-badge)](https://openrouter.ai/)
 
-[🏗️ Architecture](#-system-architecture--data-flow) • [🎨 Features](#-features-that-power-the-arena) • [🌍 3D Environments](#-7-immersive-3d-environments) • [🚀 Quick Start](#-installation--quick-start) • [⭐ Star Repo](https://github.com/Vivek-736/check_sphere)
+[📸 Screenshots](#-screenshots) • [🏗️ Architecture](#-system-architecture--data-flow) • [🎨 Features](#-features-that-power-the-arena) • [🌍 3D Environments](#-7-immersive-3d-environments) • [🚀 Quick Start](#-installation--quick-start) • [⭐ Star Repo](https://github.com/Vivek-736/check_sphere)
 
 </div>
 
@@ -69,6 +69,37 @@ Real-time random matchmaking and 6-character friend invites backed by **Convex**
 
 ### 🧠 Conversational AI
 Play against **5 calibrated AI personas** with unique DiceBear avatars or train with an **AI Chess Tutor** that grades every move and draws **3D hint arrows** directly on the board.
+
+</td>
+</tr>
+</table>
+
+<br/>
+
+---
+
+<div align="center">
+
+## 📸 Screenshots
+
+A glimpse inside the 3D Arena and real-time PvP matchmaking queue
+
+</div>
+
+<br/>
+
+<table>
+<tr>
+<td width="50%" align="center">
+<img src="public/demo/Screenshot%202026-12-18%20181920.png" alt="CheckSphere Play vs AI in Alpine Snow 3D Environment" width="100%" />
+
+**Play vs AI (`/dashboard/ai`)** — *Alpine Snow* 3D environment with **Vex (Level 3)**, live AI Chat, and collapsed sidebar
+
+</td>
+<td width="50%" align="center">
+<img src="public/demo/Screenshot%202026-12-18%20181938.png" alt="CheckSphere Online PvP Matchmaking Queue" width="100%" />
+
+**Online PvP Matchmaking (`/dashboard/pvp`)** — Live `5+0` queue with DiceBear player card & encircling `VS` loader
 
 </td>
 </tr>
@@ -465,7 +496,6 @@ Navigate to `http://localhost:3000` to enter **CheckSphere**! ♟️
 <td align="left" valign="middle">
 
 ### **Ch V Ramcharan**
-**Full-Stack & 3D Web Developer**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Vivek--736-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vivek-736)
 
