@@ -100,32 +100,31 @@
 ## 4. Phased Implementation Plan
 
 ### Phase 1: Foundation, 3D Board & Core Chess Engine
-- [ ] Install `three`, `@types/three`, `chess.js`, and `stockfish` (verify React 19 & Next.js 16 compatibility).
-- [ ] Build the Three.js 3D chessboard component (`components/chess/ChessBoard3D.tsx`) with camera controls, lighting, piece meshes, raycasting, legal-move highlights, and move animations.
-- [ ] Build the shared chess state controller using `chess.js` (FEN/PGN tracking, move validation, captured pieces, check/checkmate/draw detection).
-- [ ] Create a playable local sandbox route (`/play/local` or `/play`) to verify 3D interaction and animations end-to-end.
+- [x] Install `three`, `@types/three`, `chess.js` (and `@dicebear/core`, `@dicebear/collection`) — verify React 19 & Next.js 16 compatibility (`stockfish` WASM pending if adding local engine).
+- [x] Build the Three.js 3D chessboard component (`components/chess/chess-board-3d.tsx`) with camera controls, lighting, shadows, 7 3D environments, piece meshes, raycasting, legal-move highlights, and move animations.
+- [x] Build the chess state controller using `chess.js` (FEN/PGN tracking, move validation, promotion, captured pieces, check/checkmate/draw detection).
+- [x] Create a playable local sandbox route (`/dashboard/sandbox`) to verify 3D interaction, environment switching, fullscreen, and animations end-to-end.
 
 ### Phase 2: Clerk Auth & Convex PvP Matchmaking
-- [ ] Configure Convex schema (`users`, `matchmakingQueue`, `games`, `moves`) in `convex/schema.ts` following `convex-expert` guidelines.
-- [ ] Implement user sync (`ensureUser` mutation/query) using `ctx.auth.getUserIdentity()`.
+- [x] Configure Convex schema (`users`, `matchmakingQueue`, `games`, `moves`) in `convex/schema.ts` following `convex-expert` guidelines.
+- [x] Implement user sync & profile stats (`ensureCurrentUser`, `getCurrentUser`, `updateUserAvatar` in `convex/users.ts`; `getDashboardSummary`, `getLeaderboard`, `getProfileStats` in `convex/dashboard.ts`; `recordAiMatchResult` in `convex/aiGames.ts`) using `ctx.auth.getUserIdentity()`.
 - [ ] Implement matchmaking queue (`joinQueue`, `leaveQueue`, automatic pairing mutation/scheduler) and authoritative `makeMove`, `resign`, and `offerDraw` mutations.
-- [ ] Build `/dashboard` and `/play/pvp/[gameId]` with real-time Convex subscriptions (`useQuery` / `useMutation`), chess clocks, and player cards.
+- [ ] Build live `/dashboard/pvp` & `/play/pvp/[gameId]` match rooms with real-time Convex subscriptions (`useQuery` / `useMutation`), chess clocks, and player cards (`/dashboard`, `/dashboard/leaderboard`, `/dashboard/profile`, and collapsible sidebar completed).
 
-### Phase 3: Stockfish AI (Levels 1–5) & Vercel `eve` Opponent Agent
-- [ ] Implement the Stockfish Web Worker service (`lib/chess/stockfish-worker.ts`) with the 5 calibrated difficulty presets (Beginner → Grandmaster).
-- [ ] Install `eve`, read `node_modules/eve/docs/README.md`, and scaffold the AI Opponent agent (`agents/chess-opponent/`).
-- [ ] Create the Next.js API route for `eve` opponent streaming/turns, passing game context (FEN, SAN, eval delta, difficulty persona).
-- [ ] Build `/play/ai` with difficulty selector (1–5), side selector (White/Black/Random), and live `eve` opponent chat sidebar.
+### Phase 3: AI Opponent (Levels 1–5) & Conversational Rival
+- [ ] Implement optional Stockfish Web Worker service (`lib/chess/stockfish-worker.ts`) and/or `eve` agent scaffold (`agents/chess-opponent/`) if migrating off OpenRouter.
+- [x] Create the Next.js API route (`/api/ai-opponent`) using OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`) for Level 1–5 moves and in-character commentary.
+- [x] Build `/dashboard/ai` with paginated difficulty selector (1–5) + unique DiceBear avatars, side selector (White/Black/Random), 2-tab Moves & AI Chat panel, check/checkmate confetti, and live Convex ELO updates.
 
-### Phase 4: AI Tutor (`eve` + Teaching Tools + 3D Visual Overlays)
-- [ ] Scaffold the `eve` Chess Tutor agent (`agents/chess-tutor/`) with teaching tools (`analyze_position`, `explain_best_move`, `highlight_squares_3d`, `evaluate_user_move`, `get_opening_info`, `show_variation_line`).
-- [ ] Add 3D visual annotation rendering to `ChessBoard3D.tsx` (best-move 3D arrows, threat/tactical square highlights, variation preview).
-- [ ] Build the AI Tutor interactive chat drawer/sidebar, allowing players to ask questions, request hints ("Show best move & why"), and review move quality in real time.
+### Phase 4: AI Tutor & 3D Visual Overlays
+- [x] Create the Next.js API route (`/api/tutor`) for move-by-move grading, coaching analysis, Black replies, and interactive Q&A.
+- [x] Add 3D visual annotation rendering to `ChessBoard3D` (3D directional hint arrows).
+- [x] Build `/dashboard/tutor` interactive AI Tutor chat sidebar, Captured Pieces dialog, and checkmate confetti.
 
 ### Phase 5: Verification, Hardening & Polish
 - [ ] Run Convex authorization audit (`convex-authz`) and code review (`convex-reviewer`) to ensure zero IDOR or client-trusted identity bugs.
 - [ ] Run `tsc --noEmit`, `pnpm lint`, and `pnpm build` (verifying `cacheComponents: true` passes cleanly).
-- [ ] Verify all flows end-to-end: Clerk sign-in, PvP matchmaking between two sessions, Stockfish AI Levels 1–5 + `eve` opponent chat, and AI Tutor 3D visual explanations.
+- [ ] Verify all flows end-to-end: Clerk sign-in, PvP matchmaking between two sessions, AI Levels 1–5 + chat, and AI Tutor 3D visual explanations.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -150,6 +149,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## This is NOT the Convex you know
 
 <!-- prettier-ignore -->
+
 This version of Convex may differ from your training data: APIs, conventions and
 recommended components may all have changed. Before writing any Convex code,
 read `node_modules/convex/docs/what-to-use-when.md` first, then the relevant
