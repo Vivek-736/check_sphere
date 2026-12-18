@@ -224,11 +224,10 @@ export function ProfileView() {
       </div>
 
       {/* Player Avatar & Identity Card */}
-      <Card className="rounded-2xl border-border bg-card shadow-xs">
+      <Card className="rounded-2xl border border-border bg-card shadow-xs ring-0">
         <CardContent className="flex flex-col justify-between gap-6 p-6 lg:flex-row lg:items-center">
           <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
             <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl border-2 border-amber-500/45 bg-background shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={displayedAvatarUri}
                 alt="Player DiceBear avatar"
@@ -345,7 +344,7 @@ export function ProfileView() {
           return (
             <Card
               key={cat.id}
-              className="flex flex-col justify-between rounded-2xl border-border bg-card shadow-xs"
+              className="flex flex-col justify-between rounded-2xl border border-border bg-card shadow-xs ring-0"
             >
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
