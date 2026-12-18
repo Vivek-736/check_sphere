@@ -93,3 +93,32 @@ export const getCurrentUser = query({
       .unique();
   },
 });
+
+export const updateUserAvatar = mutation({
+  args: {
+    avatarUrl: v.string(),
+  },
+  returns: userDocValidator,
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Unauthorized");
+    }
+
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!existing) {
+      throw new Error("User record not found");
+    }
+
+    await ctx.db.patch(existing._id, { avatarUrl: args.avatarUrl });
+    const updated = await ctx.db.get(existing._id);
+    if (!updated) {
+      throw new Error("Failed to load updated user");
+    }
+    return updated;
+  },
+});

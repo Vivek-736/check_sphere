@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useUser } from "@clerk/nextjs";
 import { createAvatar } from "@dicebear/core";
 import {
   avataaars,
@@ -10,9 +11,13 @@ import {
   shapes,
   thumbs,
 } from "@dicebear/collection";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
   Bot,
+  Check,
+  Loader2,
   Percent,
+  Save,
   Settings2,
   Shuffle,
   Swords,
@@ -28,6 +33,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { api } from "@/convex/_generated/api";
 import { cn } from "@/lib/utils";
 
 type AvatarStyleId =
@@ -65,70 +71,140 @@ function generateDiceBearUri(styleId: AvatarStyleId, seed: string): string {
   }
 }
 
-type StatCategory = {
-  id: string;
-  title: string;
-  subtitle: string;
-  icon: typeof Trophy;
-  iconBg: string;
-  wins: number;
-  losses: number;
-  draws: number;
-  total: number;
-  winRate: string;
-};
-
-const STATIC_CATEGORIES: StatCategory[] = [
-  {
-    id: "combined",
-    title: "Combined Record",
-    subtitle: "All Online PvP & Stockfish AI matches",
-    icon: Trophy,
-    iconBg: "bg-amber-500/15 text-amber-500",
-    wins: 0,
-    losses: 0,
-    draws: 0,
-    total: 0,
-    winRate: "0%",
-  },
-  {
-    id: "online",
-    title: "Online PvP",
-    subtitle: "Rated multiplayer matches against real players",
-    icon: Swords,
-    iconBg: "bg-sky-500/15 text-sky-500",
-    wins: 0,
-    losses: 0,
-    draws: 0,
-    total: 0,
-    winRate: "0%",
-  },
-  {
-    id: "ai",
-    title: "vs Stockfish AI",
-    subtitle: "Matches against AI difficulty levels 1–5",
-    icon: Bot,
-    iconBg: "bg-violet-500/15 text-violet-500",
-    wins: 0,
-    losses: 0,
-    draws: 0,
-    total: 0,
-    winRate: "0%",
-  },
-];
-
 export function ProfileView() {
+  const { user: clerkUser } = useUser();
+  const { isAuthenticated } = useConvexAuth();
+  const ensureUser = useMutation(api.users.ensureCurrentUser);
+  const updateAvatar = useMutation(api.users.updateUserAvatar);
+  const stats = useQuery(
+    api.dashboard.getProfileStats,
+    isAuthenticated ? {} : "skip"
+  );
+
+  const syncedRef = useRef(false);
   const [styleId, setStyleId] = useState<AvatarStyleId>("bottts");
   const [seed, setSeed] = useState("CheckSphere-Player");
+  const [hasEditedAvatar, setHasEditedAvatar] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
 
-  const avatarUri = useMemo(
+  const clerkDisplayName =
+    clerkUser?.username ??
+    clerkUser?.fullName ??
+    clerkUser?.firstName ??
+    clerkUser?.primaryEmailAddress?.emailAddress?.split("@")[0];
+
+  useEffect(() => {
+    if (!isAuthenticated || syncedRef.current || stats === undefined) return;
+    if (stats === null) {
+      syncedRef.current = true;
+      void ensureUser({
+        username: clerkDisplayName,
+        avatarUrl: clerkUser?.imageUrl,
+      }).catch(() => {
+        syncedRef.current = false;
+      });
+    }
+  }, [
+    isAuthenticated,
+    stats,
+    clerkDisplayName,
+    clerkUser?.imageUrl,
+    ensureUser,
+  ]);
+
+  const generatedAvatarUri = useMemo(
     () => generateDiceBearUri(styleId, seed),
     [styleId, seed]
   );
 
+  const savedDiceBearUri = stats?.user.avatarUrl?.startsWith(
+    "data:image/svg+xml"
+  )
+    ? stats.user.avatarUrl
+    : null;
+
+  const displayedAvatarUri = hasEditedAvatar
+    ? generatedAvatarUri
+    : (savedDiceBearUri ?? generatedAvatarUri);
+
+  function handleSelectStyle(nextStyle: AvatarStyleId) {
+    setStyleId(nextStyle);
+    setHasEditedAvatar(true);
+    setSavedNotice(false);
+  }
+
   function handleRandomizeAvatar() {
     setSeed(`CheckSphere-${Math.random().toString(36).slice(2, 8)}`);
+    setHasEditedAvatar(true);
+    setSavedNotice(false);
   }
+
+  async function handleSaveAvatar() {
+    if (!isAuthenticated || isSaving) return;
+    setIsSaving(true);
+    try {
+      await updateAvatar({ avatarUrl: generatedAvatarUri });
+      setHasEditedAvatar(false);
+      setSavedNotice(true);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  const combined = stats?.combined ?? {
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    total: 0,
+    winRate: "0%",
+  };
+  const online = stats?.online ?? {
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    total: 0,
+    winRate: "0%",
+  };
+  const ai = stats?.ai ?? {
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    total: 0,
+    winRate: "0%",
+  };
+
+  const categories = [
+    {
+      id: "combined",
+      title: "Combined Record",
+      subtitle: "All Online PvP & Stockfish AI matches",
+      icon: Trophy,
+      iconBg: "bg-amber-500/15 text-amber-500",
+      ...combined,
+    },
+    {
+      id: "online",
+      title: "Online PvP",
+      subtitle: "Rated multiplayer matches against real players",
+      icon: Swords,
+      iconBg: "bg-sky-500/15 text-sky-500",
+      ...online,
+    },
+    {
+      id: "ai",
+      title: "vs CheckSphere AI",
+      subtitle: "Matches against AI difficulty levels 1–5",
+      icon: Bot,
+      iconBg: "bg-violet-500/15 text-violet-500",
+      ...ai,
+    },
+  ];
+
+  const playerName =
+    stats?.user.username && stats.user.username !== "Player"
+      ? stats.user.username
+      : (clerkDisplayName ?? "Player");
 
   return (
     <div className="flex flex-1 flex-col gap-4 lg:gap-5">
@@ -154,7 +230,7 @@ export function ProfileView() {
             <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl border-2 border-amber-500/45 bg-background shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={avatarUri}
+                src={displayedAvatarUri}
                 alt="Player DiceBear avatar"
                 className="size-full object-cover"
               />
@@ -162,28 +238,33 @@ export function ProfileView() {
 
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight">Player</h1>
+                <h1 className="text-2xl font-bold tracking-tight">
+                  {playerName}
+                </h1>
                 <Badge
                   variant="outline"
                   className="border-amber-500/40 bg-amber-500/10 font-mono text-xs text-amber-500"
                 >
-                  0 Total Games
+                  {stats?.user.rating ?? 1200} ELO
+                </Badge>
+                <Badge variant="outline" className="font-mono text-xs">
+                  {combined.total} Total Games
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
-                Default DiceBear avatar • Pick a style or randomize below
+                Customize your DiceBear avatar and save it to your profile
               </p>
 
-              {/* Avatar Style Switcher */}
+              {/* Avatar Style Switcher + Randomize + Save */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 {AVATAR_STYLES.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setStyleId(item.id)}
+                    onClick={() => handleSelectStyle(item.id)}
                     className={cn(
                       "cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
-                      styleId === item.id
+                      styleId === item.id && (hasEditedAvatar || !savedDiceBearUri)
                         ? "border-amber-500/60 bg-amber-500/15 text-amber-500"
                         : "border-border bg-background/60 text-muted-foreground hover:text-foreground"
                     )}
@@ -201,6 +282,28 @@ export function ProfileView() {
                   <Shuffle className="size-3" />
                   <span>Randomize</span>
                 </Button>
+                {hasEditedAvatar && (
+                  <Button
+                    type="button"
+                    size="xs"
+                    disabled={isSaving}
+                    onClick={handleSaveAvatar}
+                    className="gap-1 rounded-lg"
+                  >
+                    {isSaving ? (
+                      <Loader2 className="size-3 animate-spin" />
+                    ) : (
+                      <Save className="size-3" />
+                    )}
+                    <span>{isSaving ? "Saving..." : "Save"}</span>
+                  </Button>
+                )}
+                {savedNotice && !hasEditedAvatar && (
+                  <span className="inline-flex items-center gap-1 px-2 text-xs font-medium text-emerald-500">
+                    <Check className="size-3.5" />
+                    <span>Saved</span>
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -212,28 +315,32 @@ export function ProfileView() {
                 Total Wins
               </p>
               <p className="mt-1 font-mono text-2xl font-bold text-amber-500">
-                0
+                {combined.wins}
               </p>
             </div>
             <div className="rounded-xl border border-border bg-background/70 px-4 py-3 text-center">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Total Losses
               </p>
-              <p className="mt-1 font-mono text-2xl font-bold">0</p>
+              <p className="mt-1 font-mono text-2xl font-bold">
+                {combined.losses}
+              </p>
             </div>
             <div className="rounded-xl border border-border bg-background/70 px-4 py-3 text-center">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Win %
               </p>
-              <p className="mt-1 font-mono text-2xl font-bold">0%</p>
+              <p className="mt-1 font-mono text-2xl font-bold">
+                {combined.winRate}
+              </p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Categorized Stats: Combined, Online PvP, vs Stockfish AI */}
+      {/* Categorized Stats: Combined, Online PvP, vs CheckSphere AI */}
       <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
-        {STATIC_CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const Icon = cat.icon;
           return (
             <Card

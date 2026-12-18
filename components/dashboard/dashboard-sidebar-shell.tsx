@@ -71,7 +71,8 @@ export function DashboardSidebarShell({
   const isSandbox = pathname.startsWith("/dashboard/sandbox");
   const isProfile = pathname.startsWith("/dashboard/profile");
   const isTutor = pathname.startsWith("/dashboard/tutor");
-  const hideHeader = isSandbox || isProfile || isTutor;
+  const isAi = pathname.startsWith("/dashboard/ai");
+  const hideHeader = isSandbox || isProfile || isTutor || isAi;
 
   return (
     <div className="min-h-screen bg-background text-foreground">

@@ -186,3 +186,113 @@ export const getLeaderboard = query({
     }));
   },
 });
+
+const categoryStatsValidator = v.object({
+  wins: v.number(),
+  losses: v.number(),
+  draws: v.number(),
+  total: v.number(),
+  winRate: v.string(),
+});
+
+function buildCategoryStats(wins: number, losses: number, draws: number) {
+  const total = wins + losses + draws;
+  const winRate =
+    total > 0 ? `${Math.round((wins / total) * 100)}%` : "0%";
+  return { wins, losses, draws, total, winRate };
+}
+
+export const getProfileStats = query({
+  args: {},
+  returns: v.union(
+    v.object({
+      user: leaderboardEntryValidator,
+      combined: categoryStatsValidator,
+      online: categoryStatsValidator,
+      ai: categoryStatsValidator,
+    }),
+    v.null()
+  ),
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      return null;
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) {
+      return null;
+    }
+
+    const [whiteCompleted, blackCompleted] = await Promise.all([
+      ctx.db
+        .query("games")
+        .withIndex("by_whiteUserId_status", (q) =>
+          q.eq("whiteUserId", user._id).eq("status", "completed")
+        )
+        .take(200),
+      ctx.db
+        .query("games")
+        .withIndex("by_blackUserId_status", (q) =>
+          q.eq("blackUserId", user._id).eq("status", "completed")
+        )
+        .take(200),
+    ]);
+
+    let pvpWins = 0;
+    let pvpLosses = 0;
+    let pvpDraws = 0;
+    let aiWins = 0;
+    let aiLosses = 0;
+    let aiDraws = 0;
+
+    const tallyGame = (
+      mode: "pvp" | "ai",
+      result: "white" | "black" | "draw" | undefined,
+      userSide: "white" | "black"
+    ) => {
+      if (!result) return;
+      const isWin = result === userSide;
+      const isDraw = result === "draw";
+      if (mode === "pvp") {
+        if (isWin) pvpWins += 1;
+        else if (isDraw) pvpDraws += 1;
+        else pvpLosses += 1;
+      } else {
+        if (isWin) aiWins += 1;
+        else if (isDraw) aiDraws += 1;
+        else aiLosses += 1;
+      }
+    };
+
+    for (const g of whiteCompleted) {
+      tallyGame(g.mode, g.result, "white");
+    }
+    for (const g of blackCompleted) {
+      tallyGame(g.mode, g.result, "black");
+    }
+
+    const totalWins = pvpWins + aiWins;
+    const totalLosses = pvpLosses + aiLosses;
+    const totalDraws = pvpDraws + aiDraws;
+
+    return {
+      user: {
+        _id: user._id,
+        username: user.username,
+        avatarUrl: user.avatarUrl,
+        rating: user.rating,
+        wins: user.wins,
+        losses: user.losses,
+        draws: user.draws,
+      },
+      combined: buildCategoryStats(totalWins, totalLosses, totalDraws),
+      online: buildCategoryStats(pvpWins, pvpLosses, pvpDraws),
+      ai: buildCategoryStats(aiWins, aiLosses, aiDraws),
+    };
+  },
+});
