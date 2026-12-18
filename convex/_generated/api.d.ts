@@ -10,6 +10,7 @@
 
 import type * as aiGames from "../aiGames.js";
 import type * as dashboard from "../dashboard.js";
+import type * as pvp from "../pvp.js";
 import type * as users from "../users.js";
 
 import type {
@@ -21,6 +22,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   aiGames: typeof aiGames;
   dashboard: typeof dashboard;
+  pvp: typeof pvp;
   users: typeof users;
 }>;
 

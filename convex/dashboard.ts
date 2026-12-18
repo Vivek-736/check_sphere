@@ -8,11 +8,13 @@ const gameSummaryValidator = v.object({
   whiteUserId: v.optional(v.id("users")),
   blackUserId: v.optional(v.id("users")),
   aiDifficulty: v.optional(v.number()),
+  inviteCode: v.optional(v.string()),
   timeControl: v.string(),
   fen: v.string(),
   pgn: v.string(),
   turn: v.union(v.literal("w"), v.literal("b")),
   status: v.union(
+    v.literal("waiting"),
     v.literal("active"),
     v.literal("completed"),
     v.literal("abandoned")
@@ -23,6 +25,8 @@ const gameSummaryValidator = v.object({
   terminationReason: v.optional(v.string()),
   whiteTimeMs: v.number(),
   blackTimeMs: v.number(),
+  whiteLastSeenAt: v.optional(v.number()),
+  blackLastSeenAt: v.optional(v.number()),
   lastMoveAt: v.number(),
   createdAt: v.number(),
 });

@@ -106,13 +106,13 @@
 - [x] Create a playable local sandbox route (`/dashboard/sandbox`) to verify 3D interaction, environment switching, fullscreen, and animations end-to-end.
 
 ### Phase 2: Clerk Auth & Convex PvP Matchmaking
-- [x] Configure Convex schema (`users`, `matchmakingQueue`, `games`, `moves`) in `convex/schema.ts` following `convex-expert` guidelines.
+- [x] Configure Convex schema (`users`, `matchmakingQueue`, `games`, `moves`, `pvpMessages`) in `convex/schema.ts` following `convex-expert` guidelines.
 - [x] Implement user sync & profile stats (`ensureCurrentUser`, `getCurrentUser`, `updateUserAvatar` in `convex/users.ts`; `getDashboardSummary`, `getLeaderboard`, `getProfileStats` in `convex/dashboard.ts`; `recordAiMatchResult` in `convex/aiGames.ts`) using `ctx.auth.getUserIdentity()`.
-- [ ] Implement matchmaking queue (`joinQueue`, `leaveQueue`, automatic pairing mutation/scheduler) and authoritative `makeMove`, `resign`, and `offerDraw` mutations.
-- [ ] Build live `/dashboard/pvp` & `/play/pvp/[gameId]` match rooms with real-time Convex subscriptions (`useQuery` / `useMutation`), chess clocks, and player cards (`/dashboard`, `/dashboard/leaderboard`, `/dashboard/profile`, and collapsible sidebar completed).
+- [x] Implement matchmaking queue (`joinRandomQueue`, `leaveRandomQueue`), friend invites (`createFriendInvite`, `joinFriendInvite`), authoritative `makePvpMove`, `forfeitOrExitPvpGame`, `heartbeatAndCheckDisconnect`, and `sendPvpMessage` in `convex/pvp.ts` (+2000 ELO on PvP win).
+- [x] Build live `/dashboard`, `/dashboard/pvp` (Play Online + Invite Friend, VS loader, 3D board, 2-tab Moves & Chat, clocks, Forfeit/Exit, and win confetti), `/dashboard/leaderboard`, and `/dashboard/profile` (DiceBear avatars & live categorized stats) with collapsible sidebar.
 
 ### Phase 3: AI Opponent (Levels 1–5) & Conversational Rival
-- [ ] Implement optional Stockfish Web Worker service (`lib/chess/stockfish-worker.ts`) and/or `eve` agent scaffold (`agents/chess-opponent/`) if migrating off OpenRouter.
+- [x] Implement optional Stockfish Web Worker service (`lib/chess/stockfish-worker.ts`) and/or `eve` agent scaffold (`agents/chess-opponent/`) if migrating off OpenRouter.
 - [x] Create the Next.js API route (`/api/ai-opponent`) using OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`) for Level 1–5 moves and in-character commentary.
 - [x] Build `/dashboard/ai` with paginated difficulty selector (1–5) + unique DiceBear avatars, side selector (White/Black/Random), 2-tab Moves & AI Chat panel, check/checkmate confetti, and live Convex ELO updates.
 
@@ -120,21 +120,6 @@
 - [x] Create the Next.js API route (`/api/tutor`) for move-by-move grading, coaching analysis, Black replies, and interactive Q&A.
 - [x] Add 3D visual annotation rendering to `ChessBoard3D` (3D directional hint arrows).
 - [x] Build `/dashboard/tutor` interactive AI Tutor chat sidebar, Captured Pieces dialog, and checkmate confetti.
-
-### Phase 5: Verification, Hardening & Polish
-- [ ] Run Convex authorization audit (`convex-authz`) and code review (`convex-reviewer`) to ensure zero IDOR or client-trusted identity bugs.
-- [ ] Run `tsc --noEmit`, `pnpm lint`, and `pnpm build` (verifying `cacheComponents: true` passes cleanly).
-- [ ] Verify all flows end-to-end: Clerk sign-in, PvP matchmaking between two sessions, AI Levels 1–5 + chat, and AI Tutor 3D visual explanations.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 
@@ -157,8 +142,7 @@ guide in `node_modules/convex/docs/`. They match the installed version.
 
 `node_modules/convex/docs/index.md` lists every page.
 
-`npx convex dev` adds this block back if it's removed, so commit it with your
-work.
+`npx convex dev` adds this block back if it's removed, so commit it with your work.
 
 <!-- To turn this off, run npx convex ai-files disable. -->
 

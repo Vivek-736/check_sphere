@@ -72,7 +72,9 @@ export function DashboardSidebarShell({
   const isProfile = pathname.startsWith("/dashboard/profile");
   const isTutor = pathname.startsWith("/dashboard/tutor");
   const isAi = pathname.startsWith("/dashboard/ai");
-  const hideHeader = isSandbox || isProfile || isTutor || isAi;
+  const isPvp = pathname.startsWith("/dashboard/pvp");
+  const isViewportLocked = isSandbox || isTutor || isAi || isPvp;
+  const hideHeader = isViewportLocked || isProfile;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -230,7 +232,7 @@ export function DashboardSidebarShell({
         <div
           className={cn(
             "flex min-h-[calc(100vh-1.5rem)] min-w-0 flex-1 flex-col gap-4 sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-2.5rem)] lg:gap-5",
-            hideHeader && "lg:h-[calc(100vh-2.5rem)] lg:overflow-hidden"
+            isViewportLocked && "lg:h-[calc(100vh-2.5rem)] lg:overflow-hidden"
           )}
         >
           {/* Top Bar (hidden on /dashboard/sandbox and /dashboard/profile) */}
@@ -282,7 +284,7 @@ export function DashboardSidebarShell({
           <main
             className={cn(
               "flex flex-1 flex-col",
-              hideHeader && "lg:min-h-0 lg:overflow-hidden"
+              isViewportLocked && "lg:min-h-0 lg:overflow-hidden"
             )}
           >
             {children}
