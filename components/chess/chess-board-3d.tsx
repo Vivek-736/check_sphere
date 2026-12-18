@@ -25,6 +25,10 @@ type ValidMoveTarget = {
   isCapture: boolean;
 };
 
+export type TutorOverlay = {
+  arrow?: { from: Square; to: Square } | null;
+};
+
 type ChessBoard3DProps = {
   fen: string;
   environment: ChessEnvironmentId;
@@ -33,6 +37,7 @@ type ChessBoard3DProps = {
   lastMove: { from: Square; to: Square } | null;
   checkSquare: Square | null;
   cameraPreset: { id: CameraPreset; seq: number };
+  tutorOverlay?: TutorOverlay;
   onSquareClick: (square: Square) => void;
 };
 
@@ -81,6 +86,7 @@ export function ChessBoard3D({
   lastMove,
   checkSquare,
   cameraPreset,
+  tutorOverlay,
   onSquareClick,
 }: ChessBoard3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -522,7 +528,58 @@ export function ChessBoard3D({
         handles.highlightsGroup.add(dot);
       }
     }
-  }, [selectedSquare, validMoves, lastMove, checkSquare]);
+
+    // 3D Tutor Arrow Overlay
+    if (tutorOverlay?.arrow && tutorOverlay.arrow.from !== tutorOverlay.arrow.to) {
+      const fromPos = squareToWorld(tutorOverlay.arrow.from);
+      const toPos = squareToWorld(tutorOverlay.arrow.to);
+      const dir = new THREE.Vector3().subVectors(toPos, fromPos);
+      const fullDist = dir.length();
+      if (fullDist > 0.2) {
+        const unitDir = dir.clone().normalize();
+        const arrowColor = 0x10b981;
+        const headLength = 0.36;
+        const shaftLength = Math.max(0.1, fullDist - headLength);
+
+        const arrowMat = new THREE.MeshStandardMaterial({
+          color: arrowColor,
+          emissive: 0x059669,
+          emissiveIntensity: 0.9,
+          roughness: 0.25,
+          transparent: true,
+          opacity: 0.9,
+        });
+
+        const shaft = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.065, 0.065, shaftLength, 14),
+          arrowMat
+        );
+        const shaftCenter = fromPos
+          .clone()
+          .addScaledVector(unitDir, shaftLength / 2);
+        shaft.position.set(shaftCenter.x, 0.14, shaftCenter.z);
+        shaft.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          unitDir
+        );
+
+        const head = new THREE.Mesh(
+          new THREE.ConeGeometry(0.17, headLength, 16),
+          arrowMat
+        );
+        const headCenter = fromPos
+          .clone()
+          .addScaledVector(unitDir, shaftLength + headLength / 2);
+        head.position.set(headCenter.x, 0.14, headCenter.z);
+        head.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          unitDir
+        );
+
+        handles.highlightsGroup.add(shaft, head);
+      }
+    }
+  }, [selectedSquare, validMoves, lastMove, checkSquare, tutorOverlay]);
 
   // 5. Trigger smooth camera preset transitions
   useEffect(() => {
