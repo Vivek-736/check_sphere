@@ -413,9 +413,12 @@ Navigate to `http://localhost:3000` to enter **CheckSphere**! ♟️
 
 <table>
 <tr>
-<td align="center" width="380">
+<td align="center" valign="middle" width="160">
 
-<img src="https://github.com/Vivek-736.png" width="130" height="130" style="border-radius: 50%; border: 3px solid #f59e0b; aspect-ratio: 1 / 1; object-fit: cover;" alt="Ch V Ramcharan (Vivek-736)" />
+<img src="https://github.com/Vivek-736.png" width="130" height="130" alt="Ch V Ramcharan (Vivek-736)" />
+
+</td>
+<td align="left" valign="middle">
 
 ### **Ch V Ramcharan**
 **Full-Stack & 3D Web Developer**
