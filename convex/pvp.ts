@@ -195,6 +195,7 @@ export const joinRandomQueue = mutation({
       const whiteIsOpponent = Math.random() < 0.5;
       const whiteUserId = whiteIsOpponent ? opponentEntry.userId : user._id;
       const blackUserId = whiteIsOpponent ? user._id : opponentEntry.userId;
+      const matchStartsAt = now + 5500;
 
       const gameId = await ctx.db.insert("games", {
         mode: "pvp",
@@ -209,7 +210,8 @@ export const joinRandomQueue = mutation({
         blackTimeMs: initialMs,
         whiteLastSeenAt: now,
         blackLastSeenAt: now,
-        lastMoveAt: now,
+        matchStartsAt,
+        lastMoveAt: matchStartsAt,
         createdAt: now,
       });
 
@@ -358,12 +360,14 @@ export const joinFriendInvite = mutation({
     }
 
     const now = Date.now();
+    const matchStartsAt = now + 5500;
     await ctx.db.patch(game._id, {
       blackUserId: user._id,
       status: "active",
       whiteLastSeenAt: now,
       blackLastSeenAt: now,
-      lastMoveAt: now,
+      matchStartsAt,
+      lastMoveAt: matchStartsAt,
     });
 
     return { gameId: game._id };
@@ -405,6 +409,7 @@ export const getPvpGame = query({
         terminationReason: v.optional(v.string()),
         whiteTimeMs: v.number(),
         blackTimeMs: v.number(),
+        matchStartsAt: v.optional(v.number()),
         lastMoveAt: v.number(),
       }),
       myColor: v.union(v.literal("w"), v.literal("b"), v.null()),
@@ -484,6 +489,7 @@ export const getPvpGame = query({
         terminationReason: game.terminationReason,
         whiteTimeMs: game.whiteTimeMs,
         blackTimeMs: game.blackTimeMs,
+        matchStartsAt: game.matchStartsAt,
         lastMoveAt: game.lastMoveAt,
       },
       myColor,
@@ -542,6 +548,9 @@ export const makePvpMove = mutation({
     const game = await ctx.db.get(args.gameId);
     if (!game || game.status !== "active") {
       throw new Error("Game is not active");
+    }
+    if (game.matchStartsAt && Date.now() < game.matchStartsAt) {
+      throw new Error("Match countdown is still in progress");
     }
 
     const expectedUserId =

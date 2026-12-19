@@ -59,6 +59,7 @@ export default defineSchema({
     blackTimeMs: v.number(),
     whiteLastSeenAt: v.optional(v.number()),
     blackLastSeenAt: v.optional(v.number()),
+    matchStartsAt: v.optional(v.number()),
     lastMoveAt: v.number(),
     createdAt: v.number(),
   })
