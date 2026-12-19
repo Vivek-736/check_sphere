@@ -147,6 +147,9 @@ export function PvpArena() {
   const [activeTab, setActiveTab] = useState<"moves" | "chat">("moves");
   const [chatInput, setChatInput] = useState("");
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [pendingLeaveAction, setPendingLeaveAction] = useState<
+    "forfeit" | "exit" | null
+  >(null);
 
   const arenaWrapperRef = useRef<HTMLDivElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -180,7 +183,13 @@ export function PvpArena() {
     ensureUser,
   ]);
 
-  // Auto-attach to active game from Convex state
+  // Latch activeGameId so completed matches stay visible for both winner & loser
+  useEffect(() => {
+    if (pvpState?.activeGameId && !activeGameId) {
+      setActiveGameId(pvpState.activeGameId);
+    }
+  }, [pvpState?.activeGameId, activeGameId]);
+
   const resolvedGameId = activeGameId ?? pvpState?.activeGameId ?? null;
 
   const gameBundle = useQuery(
@@ -216,12 +225,12 @@ export function PvpArena() {
     joinFriendInvite,
   ]);
 
-  // Live 1s clock ticker + 4s presence heartbeat during active game
+  // Live 250ms ticker (smooth 5->1 countdown & clocks) + 4s presence heartbeat
   useEffect(() => {
     if (!gameBundle || gameBundle.game.status !== "active") return;
     const clockInterval = window.setInterval(() => {
       setNowMs(Date.now());
-    }, 1000);
+    }, 250);
     const hbInterval = window.setInterval(() => {
       void heartbeat({ gameId: gameBundle.game._id }).catch(() => {});
     }, 4000);
@@ -743,6 +752,178 @@ export function PvpArena() {
     blackPlayer?.avatarUrl
   );
 
+  const countdownRemaining =
+    game.status === "active" &&
+    game.matchStartsAt &&
+    nowMs < game.matchStartsAt
+      ? Math.max(1, Math.ceil((game.matchStartsAt - nowMs) / 1000))
+      : 0;
+
+  const confirmLeaveMatch = async () => {
+    const action = pendingLeaveAction;
+    if (!action) return;
+    setPendingLeaveAction(null);
+    await forfeitOrExit({ gameId: game._id, reason: action });
+    if (action === "exit") {
+      setActiveGameId(null);
+    }
+  };
+
+  // Shared Exit/Forfeit Warning Dialog
+  const leaveWarningDialog = (
+    <Dialog
+      open={pendingLeaveAction !== null}
+      onOpenChange={(open) => {
+        if (!open) setPendingLeaveAction(null);
+      }}
+    >
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-rose-500">
+            <AlertTriangle className="size-5" />
+            <span>
+              {pendingLeaveAction === "forfeit"
+                ? "Forfeit Match?"
+                : "Exit Active Match?"}
+            </span>
+          </DialogTitle>
+          <DialogDescription>
+            If you {pendingLeaveAction === "forfeit" ? "forfeit" : "exit"} now,
+            you will automatically lose this match and your opponent will be
+            awarded the win (+2000 ELO).
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setPendingLeaveAction(null)}
+            className="rounded-xl"
+          >
+            Stay in Match
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => void confirmLeaveMatch()}
+            className="rounded-xl"
+          >
+            Confirm &amp; Lose Match
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+
+  // 2.5 MATCH FOUND — 5 TO 1 COUNTDOWN SCREEN (BOTH PLAYERS SHOWN)
+  if (countdownRemaining > 0) {
+    return (
+      <div className="flex flex-1 flex-col gap-5">
+        {leaveWarningDialog}
+        <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-5 py-3.5 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <Swords className="size-4 text-amber-500" />
+            <span className="text-sm font-semibold">
+              Match Found ({game.timeControl}) — Starting in{" "}
+              {countdownRemaining}...
+            </span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setPendingLeaveAction("exit")}
+            className="gap-1.5 rounded-xl text-rose-500 hover:text-rose-500"
+          >
+            <LogOut className="size-3.5" />
+            <span>Exit</span>
+          </Button>
+        </div>
+
+        <div className="flex flex-1 items-center justify-center">
+          <div className="grid w-full max-w-4xl grid-cols-1 items-center gap-6 md:grid-cols-11">
+            {/* White Player Card */}
+            <Card className="rounded-2xl border-border bg-card p-6 shadow-sm md:col-span-4">
+              <div className="flex flex-col items-center gap-4 text-center">
+                <div className="size-24 overflow-hidden rounded-2xl border-2 border-amber-500/50 bg-background shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={whiteAvatar}
+                    alt={whitePlayer?.username ?? "White"}
+                    className="size-full object-cover"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    White {myColor === "w" ? "(You)" : ""}
+                  </p>
+                  <h2 className="text-lg font-bold tracking-tight">
+                    {whitePlayer?.username ?? "White"}
+                  </h2>
+                  <Badge
+                    variant="outline"
+                    className="border-amber-500/40 bg-amber-500/10 font-mono text-xs text-amber-500"
+                  >
+                    {whitePlayer?.rating ?? 1200} ELO
+                  </Badge>
+                </div>
+              </div>
+            </Card>
+
+            {/* Center VS + 5..1 Countdown Ring */}
+            <div className="flex flex-col items-center justify-center gap-3 md:col-span-3">
+              <div className="relative flex size-24 items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 animate-spin rounded-full border-[3px] border-border border-t-amber-500 border-r-amber-500/50"
+                />
+                <div className="flex size-16 flex-col items-center justify-center rounded-full border border-border bg-card shadow-sm">
+                  <span className="text-[10px] font-bold tracking-widest text-muted-foreground">
+                    VS
+                  </span>
+                  <span className="font-mono text-xl font-black leading-none text-amber-500">
+                    {countdownRemaining}
+                  </span>
+                </div>
+              </div>
+              <p className="text-center text-xs font-medium text-muted-foreground">
+                Game starts in {countdownRemaining}s
+              </p>
+            </div>
+
+            {/* Black Player Card */}
+            <Card className="rounded-2xl border-border bg-card p-6 shadow-sm md:col-span-4">
+              <div className="flex flex-col items-center gap-4 text-center">
+                <div className="size-24 overflow-hidden rounded-2xl border-2 border-sky-500/50 bg-background shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={blackAvatar}
+                    alt={blackPlayer?.username ?? "Black"}
+                    className="size-full object-cover"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Black {myColor === "b" ? "(You)" : ""}
+                  </p>
+                  <h2 className="text-lg font-bold tracking-tight">
+                    {blackPlayer?.username ?? "Black"}
+                  </h2>
+                  <Badge
+                    variant="outline"
+                    className="border-sky-500/40 bg-sky-500/10 font-mono text-xs text-sky-500"
+                  >
+                    {blackPlayer?.rating ?? 1200} ELO
+                  </Badge>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const statusLabel = isCompleted
     ? game.result === "draw"
       ? "Draw"
@@ -760,15 +941,18 @@ export function PvpArena() {
       )}
     >
       <CheckmateConfetti active={didIWin} />
+      {leaveWarningDialog}
 
-      {/* Game Completed / Congratulations / Checkmate Banner */}
+      {/* Game Completed / Congratulations / You Lost Banner */}
       {isCompleted && (
         <div
           className={cn(
             "flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 shadow-sm",
             didIWin
               ? "border-amber-500/60 bg-amber-500/15 text-foreground"
-              : "border-border bg-card text-foreground"
+              : !isDraw
+                ? "border-rose-500/60 bg-rose-500/15 text-rose-500"
+                : "border-border bg-card text-foreground"
           )}
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -777,13 +961,18 @@ export function PvpArena() {
                 <Trophy className="size-4.5" />
               </div>
             ) : (
-              <span className="size-2.5 rounded-full bg-muted-foreground" />
+              <span
+                className={cn(
+                  "size-2.5 rounded-full",
+                  !isDraw ? "bg-rose-500" : "bg-muted-foreground"
+                )}
+              />
             )}
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={cn(
                   "text-sm font-bold tracking-wide",
-                  didIWin ? "text-amber-500" : "uppercase"
+                  didIWin ? "text-amber-500" : !isDraw ? "text-rose-500" : ""
                 )}
               >
                 {didIWin
@@ -792,7 +981,11 @@ export function PvpArena() {
                     : "Congratulations, You Won!"
                   : isDraw
                     ? "Draw"
-                    : "Match Ended"}
+                    : game.terminationReason === "checkmate"
+                      ? "Checkmate — You Lost"
+                      : game.terminationReason === "forfeit"
+                        ? "Forfeit — You Lost"
+                        : "Match Ended — You Lost"}
               </span>
               <span className="text-xs text-muted-foreground">
                 ({statusLabel})
@@ -984,12 +1177,7 @@ export function PvpArena() {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() =>
-                  void forfeitOrExit({
-                    gameId: game._id,
-                    reason: "forfeit",
-                  })
-                }
+                onClick={() => setPendingLeaveAction("forfeit")}
                 className="gap-1.5 rounded-xl text-rose-500 hover:text-rose-500"
               >
                 <Flag className="size-3.5" />
@@ -999,12 +1187,7 @@ export function PvpArena() {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => {
-                  void forfeitOrExit({
-                    gameId: game._id,
-                    reason: "exit",
-                  }).then(() => setActiveGameId(null));
-                }}
+                onClick={() => setPendingLeaveAction("exit")}
                 className="gap-1.5 rounded-xl"
               >
                 <LogOut className="size-3.5" />
