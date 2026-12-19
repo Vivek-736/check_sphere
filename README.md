@@ -4,10 +4,15 @@
 
 ### Master Chess in Three Dimensions • Real-Time PvP • Conversational AI Coaching ✨
 
-<img src="public/logo.svg" alt="CheckSphere Logo" width="130" height="130" style="margin: 20px 0;" />
+<img 
+    src="public/logo.svg" 
+    alt="CheckSphere Logo" 
+    width="130" 
+    height="130" 
+    style="margin: 20px 0;" 
+/>
 
-**A 3D Multiplayer Chess Platform with Real-Time Convex Matchmaking, 5-Tier AI Rivals, and an Interactive 3D AI Tutor**
-
+**A 3D Multiplayer Chess Platform with Real-Time Convex Matchmaking, 5-Tier AI Rivals, and an Interactive 3D AI Tutor.**
 **Every square in perspective. Every move validated. Built for play, competition, and mastery.**
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.5.2-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
@@ -482,26 +487,11 @@ Navigate to `http://localhost:3000` to enter **CheckSphere**! ♟️
 
 <div align="center">
 
-### Built with 💖 by Vivek
-
-<br/>
-
-<table>
-<tr>
-<td align="center" valign="middle" width="160">
-
-<img src="https://github.com/Vivek-736.png" width="130" height="130" alt="Ch V Ramcharan (Vivek-736)" />
-
-</td>
-<td align="left" valign="middle">
-
-### **Ch V Ramcharan**
+### 💜 Built with Passion by [Vivek](https://github.com/Vivek-736)
 
 [![GitHub](https://img.shields.io/badge/GitHub-Vivek--736-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vivek-736)
 
-</td>
-</tr>
-</table>
+</div>
 
 <br/>
 
